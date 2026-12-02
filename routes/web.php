@@ -11,15 +11,20 @@ use Illuminate\Support\Facades\Route;
 Route::controller(FrontController::class)->group(function () {
     Route::get('/', 'home')->name('home');
     Route::get('/profil', 'profile')->name('profile');
-    Route::get('/galeri-foto', 'photos')->name('photos');
+    Route::get('/foto/{photo}', 'photo')->whereNumber('photo')->name('photos.show');
+    Route::post('/foto/{photo}/suka', 'like')->middleware('throttle:60,1')->name('photos.like');
+    Route::post('/foto/{photo}/komentar', 'comment')->middleware('throttle:6,1')->name('photos.comment');
     Route::get('/foto/{photo}/unduh', 'download')->name('photos.download');
-    Route::get('/galeri-video', 'videos')->name('videos');
     Route::get('/album', 'albums')->name('albums');
     Route::get('/album/{album:slug}', 'album')->name('albums.show');
     Route::get('/berita', 'news')->name('news');
     Route::get('/berita/{news:slug}', 'newsShow')->name('news.show');
-    Route::get('/kontak', 'contact')->name('contact');
 });
+
+// Alamat lama tetap berfungsi (diarahkan ke Album Kegiatan)
+Route::redirect('/kontak', '/profil#kontak')->name('contact');
+Route::redirect('/galeri-foto', '/album?tab=foto')->name('photos');
+Route::redirect('/galeri-video', '/album?tab=video')->name('videos');
 
 // ---------- Auth ----------
 Route::get('/login', [LoginController::class, 'show'])->name('login')->middleware('guest');
@@ -27,7 +32,7 @@ Route::post('/login', [LoginController::class, 'login'])->middleware('guest');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 
 // ---------- Admin ----------
-$res = 'photos|videos|news|albums|categories|banners|users';
+$res = 'photos|videos|news|albums|categories|banners|comments|users';
 
 Route::prefix('admin')->name('admin.')
     ->middleware(['auth', RoleMiddleware::class . ':super_admin,admin,editor'])

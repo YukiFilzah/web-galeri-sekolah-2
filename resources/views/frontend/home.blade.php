@@ -2,67 +2,84 @@
 @section('title', 'Beranda')
 
 @section('content')
-@if ($banners->count())
-    <div id="hero" class="carousel slide" data-bs-ride="carousel">
-        <div class="carousel-inner">
-            @foreach ($banners as $b)
-                <div class="carousel-item @if($loop->first) active @endif">
-                    <img src="{{ asset('storage/'.$b->image) }}" class="d-block w-100 hero-img" alt="{{ $b->title }}">
-                    <div class="carousel-caption"><h2>{{ $b->title }}</h2><p>{{ $b->subtitle }}</p></div>
-                </div>
-            @endforeach
+<section class="hero">
+    <div class="container">
+        <h1 class="hero-title">{{ data_get($S, 'school_name', 'Galeri Sekolah') }}</h1>
+        @if (data_get($S, 'tagline'))<p class="hero-tag"><span>{{ data_get($S, 'tagline') }}</span></p>@endif
+        @if (data_get($S, 'about'))<p class="hero-lead">{{ data_get($S, 'about') }}</p>@endif
+        <div class="actions">
+            <a href="{{ route('albums', ['tab' => 'foto']) }}" class="btn-ink"><i class="bi bi-images"></i> Lihat semua foto</a>
+            <a href="{{ route('profile') }}" class="btn-line">Kenali sekolah kami</a>
         </div>
-        @if ($banners->count() > 1)
-            <button class="carousel-control-prev" data-bs-target="#hero" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
-            <button class="carousel-control-next" data-bs-target="#hero" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+
+        @if ($banners->count())
+            <div id="hero" class="carousel slide hero-carousel" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    @foreach ($banners as $b)
+                        <div class="carousel-item @if($loop->first) active @endif">
+                            <img src="{{ asset('storage/'.$b->image) }}" class="d-block w-100" alt="{{ $b->title }}">
+                            <div class="carousel-caption"><h2>{{ $b->title }}</h2>@if ($b->subtitle)<p>{{ $b->subtitle }}</p>@endif</div>
+                        </div>
+                    @endforeach
+                </div>
+                @if ($banners->count() > 1)
+                    <button class="carousel-control-prev" data-bs-target="#hero" data-bs-slide="prev" aria-label="Sebelumnya"><span class="carousel-control-prev-icon"></span></button>
+                    <button class="carousel-control-next" data-bs-target="#hero" data-bs-slide="next" aria-label="Berikutnya"><span class="carousel-control-next-icon"></span></button>
+                @endif
+            </div>
         @endif
     </div>
-@else
-    <section class="hero-fallback text-center">
-        <div class="container">
-            <h1 class="display-5 fw-bold">{{ data_get($S, 'school_name') }}</h1>
-            <p class="lead mb-4">{{ data_get($S, 'tagline') }}</p>
-            <a href="{{ route('photos') }}" class="btn btn-light btn-lg">Lihat Galeri</a>
+
+    <div class="strip" aria-label="Foto terbaru">
+        <div class="strip-track">
+            @forelse ($photos->take(5) as $p)
+                <a class="shot" href="{{ route('photos.show', $p) }}" title="{{ $p->title }}">
+                    <img src="{{ $p->url }}" alt="{{ $p->title }}"><span>{{ $p->id }}A</span>
+                </a>
+            @empty
+                @for ($i = 1; $i <= 4; $i++)<span class="shot shot-empty"><i class="bi bi-image"></i><span>{{ $i }}A</span></span>@endfor
+            @endforelse
         </div>
+    </div>
+</section>
+
+<div class="container">
+    <p class="ledger">
+        Sejauh ini tersimpan
+        @foreach ($stats as $label => $n)<b>{{ $n }}</b> {{ strtolower($label) }}@if (!$loop->last), @endif @endforeach.
+    </p>
+
+    <section class="section">
+        <div class="section-head">
+            <h2>Foto terbaru</h2>
+            <a href="{{ route('albums', ['tab' => 'foto']) }}">Lihat semua foto</a>
+        </div>
+        @include('partials.photo-grid', ['photos' => $photos])
     </section>
-@endif
 
-<div class="container mt-5">
-    <p class="lead text-center mx-auto" style="max-width:720px">{{ data_get($S, 'about') }}</p>
-
-    <div class="row text-center g-3 my-4">
-        @foreach ($stats as $label => $n)
-            <div class="col-6 col-md-3"><div class="border rounded p-3"><div class="stat text-primary">{{ $n }}</div><div class="text-muted">{{ $label }}</div></div></div>
-        @endforeach
-    </div>
-
-    <div class="d-flex justify-content-between align-items-center mb-3 mt-5">
-        <h3 class="mb-0">Foto Kegiatan Terbaru</h3><a href="{{ route('photos') }}">Lihat semua &rarr;</a>
-    </div>
-    @include('partials.photo-grid', ['photos' => $photos])
+    @if ($mapSrc)
+        <section class="section">
+            <div class="section-head"><h2>Lokasi sekolah</h2></div>
+            @include('partials.map')
+        </section>
+    @endif
 
     @if ($albums->count())
-        <div class="d-flex justify-content-between align-items-center mb-3 mt-5">
-            <h3 class="mb-0">Album Kegiatan</h3><a href="{{ route('albums') }}">Lihat semua &rarr;</a>
-        </div>
-        <div class="row g-3">
-            @foreach ($albums as $a)
-                <div class="col-6 col-md-3"><a href="{{ route('albums.show', $a) }}" class="text-decoration-none">
-                    <div class="card h-100 shadow-sm"><img src="{{ $a->cover_url }}" loading="lazy" class="gallery-img" alt="">
-                        <div class="card-body py-2"><div class="fw-semibold">{{ $a->title }}</div><small class="text-muted">{{ $a->photos_count }} foto</small></div></div></a></div>
-            @endforeach
-        </div>
+        <section class="section">
+            <div class="section-head"><h2>Album kegiatan</h2><a href="{{ route('albums') }}">Lihat semua album</a></div>
+            <div class="row g-4">
+                @foreach ($albums as $a)<div class="col-6 col-md-3">@include('partials.album-card', ['a' => $a])</div>@endforeach
+            </div>
+        </section>
     @endif
 
     @if ($newsList->count())
-        <div class="d-flex justify-content-between align-items-center mb-3 mt-5">
-            <h3 class="mb-0">Berita Terbaru</h3><a href="{{ route('news') }}">Lihat semua &rarr;</a>
-        </div>
-        <div class="row g-3">
-            @foreach ($newsList as $n)
-                <div class="col-md-4">@include('partials.news-card', ['n' => $n])</div>
-            @endforeach
-        </div>
+        <section class="section">
+            <div class="section-head"><h2>Berita terbaru</h2><a href="{{ route('news') }}">Lihat semua berita</a></div>
+            <div class="row g-4">
+                @foreach ($newsList as $n)<div class="col-md-4">@include('partials.news-card', ['n' => $n])</div>@endforeach
+            </div>
+        </section>
     @endif
 </div>
 @endsection

@@ -9,6 +9,7 @@ class Video extends Model
     protected $guarded = [];
 
     public function category() { return $this->belongsTo(Category::class); }
+    public function album() { return $this->belongsTo(Album::class); }
 
     public function getYoutubeIdAttribute(): ?string
     {

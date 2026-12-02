@@ -42,6 +42,7 @@ class CrudController extends Controller
     public function create(Request $r, string $resource)
     {
         $cfg = $this->cfg($r, $resource);
+        abort_if($cfg['no_create'] ?? false, 404);
 
         return view('admin.crud.form', ['resource' => $resource, 'cfg' => $cfg, 'item' => new $cfg['model']]);
     }
@@ -69,6 +70,7 @@ class CrudController extends Controller
     {
         $cfg = $this->cfg($r, $resource);
         $creating = $model === null;
+        abort_if($creating && ($cfg['no_create'] ?? false), 404);
 
         $rules = [];
         foreach ($cfg['fields'] as $name => $f) {

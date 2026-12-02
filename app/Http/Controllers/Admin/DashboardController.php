@@ -18,6 +18,7 @@ class DashboardController extends Controller
         'mission' => ['Misi', 'textarea'],
         'facilities' => ['Fasilitas', 'textarea'],
         'address' => ['Alamat', 'textarea'],
+        'map_embed' => ['Google Maps (opsional: tempel kode embed / link sematkan peta)', 'textarea'],
         'phone' => ['Telepon', 'text'],
         'email' => ['Email', 'email'],
     ];

@@ -10,6 +10,7 @@ class Album extends Model
     protected $casts = ['event_date' => 'date'];
 
     public function photos() { return $this->hasMany(Photo::class); }
+    public function videos() { return $this->hasMany(Video::class); }
 
     public function getCoverUrlAttribute(): string
     {

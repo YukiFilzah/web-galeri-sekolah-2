@@ -3,7 +3,9 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="mb-0">{{ $cfg['title'] }}</h2>
-    <a href="{{ route('admin.crud.create', $resource) }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah</a>
+    @unless ($cfg['no_create'] ?? false)
+        <a href="{{ route('admin.crud.create', $resource) }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah</a>
+    @endunless
 </div>
 <form method="get" class="mb-3 d-flex gap-2" style="max-width:420px">
     <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari...">

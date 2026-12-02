@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\{Album, Banner, Category, News, Photo, User, Video};
+use App\Models\{Album, Banner, Category, News, Photo, PhotoComment, User, Video};
 
 $all = ['super_admin', 'admin', 'editor'];
 $mgr = ['super_admin', 'admin'];
@@ -20,11 +20,12 @@ return [
         ],
     ],
     'videos' => [
-        'model' => Video::class, 'title' => 'Video', 'icon' => 'play-btn', 'roles' => $all, 'with' => ['category'],
-        'columns' => ['title' => 'Judul', 'youtube_url' => 'Link YouTube', 'category.name' => 'Kategori'],
+        'model' => Video::class, 'title' => 'Video', 'icon' => 'play-btn', 'roles' => $all, 'with' => ['category', 'album'],
+        'columns' => ['title' => 'Judul', 'youtube_url' => 'Link YouTube', 'category.name' => 'Kategori', 'album.title' => 'Album'],
         'fields' => [
             'title' => ['label' => 'Judul', 'type' => 'text', 'rules' => 'required|max:150'],
             'youtube_url' => ['label' => 'Link YouTube', 'type' => 'url', 'rules' => 'required|url|max:255'],
+            'album_id' => ['label' => 'Album', 'type' => 'select', 'relation' => [Album::class, 'title'], 'rules' => 'nullable|exists:albums,id'],
             'category_id' => ['label' => 'Kategori', 'type' => 'select', 'relation' => [Category::class, 'name'], 'rules' => 'nullable|exists:categories,id'],
             'description' => ['label' => 'Deskripsi', 'type' => 'textarea', 'rules' => 'nullable|max:2000'],
         ],
@@ -65,6 +66,15 @@ return [
             'image' => ['label' => 'Gambar (disarankan lebar)', 'type' => 'image', 'rules' => 'required|image|max:8192'],
             'sort_order' => ['label' => 'Urutan', 'type' => 'number', 'default' => 0, 'rules' => 'nullable|integer|min:0'],
             'is_active' => ['label' => 'Tampilkan di beranda', 'type' => 'checkbox', 'default' => true, 'rules' => 'nullable'],
+        ],
+    ],
+    'comments' => [
+        'model' => PhotoComment::class, 'title' => 'Komentar', 'icon' => 'chat-dots', 'roles' => $mgr, 'with' => ['photo'], 'no_create' => true,
+        'columns' => ['name' => 'Nama', 'body' => 'Komentar', 'photo.title' => 'Foto', 'is_approved' => 'Tampil'],
+        'fields' => [
+            'name' => ['label' => 'Nama', 'type' => 'text', 'rules' => 'required|max:60'],
+            'body' => ['label' => 'Komentar', 'type' => 'textarea', 'rules' => 'required|max:500'],
+            'is_approved' => ['label' => 'Tampilkan di website', 'type' => 'checkbox', 'rules' => 'nullable'],
         ],
     ],
     'users' => [
